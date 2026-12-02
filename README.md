@@ -1,2 +1,2 @@
-# danilvpn-downloads
-danilVPN installers
+# Danix-downloads
+Danix installers
