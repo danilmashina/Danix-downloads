@@ -1,0 +1,28 @@
+name: Publish existing Danix Windows installer
+on:
+  push:
+    branches:
+      - publish/windows-2.0.0
+    paths:
+      - .github/workflows/publish-windows-2.0.0.yml
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the existing public installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 120 'https://drive.usercontent.google.com/download?id=1IfI2wkogrdT3x-5bvynvrlIvd0N_WsoX&export=download&confirm=t' --output Danix-2.0.0-Windows-Setup-x64.exe
+          test "$(wc -c < Danix-2.0.0-Windows-Setup-x64.exe)" -eq 19751163
+          echo 'dc2f5c59b2e7dd408b7a9ea975c64f9e4a91c832aaf6f9994820772b2b49bd7b  Danix-2.0.0-Windows-Setup-x64.exe' | sha256sum --check
+      - name: Publish the verified installer as a release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release upload v2.0.1 Danix-2.0.0-Windows-Setup-x64.exe --repo danilmashina/Danix-downloads
